@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>devdot demo</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: Georgia, serif; background: #f4efe6; color: #222; }
+  h1 { font-size: 48px; font-weight: 400; }
+  body[data-state="sale"] { background: #ffd84d; }
+  body[data-state="closed"] { background: #ddd; color: #777; }
+  body[data-grid] { background-image: linear-gradient(rgba(0,0,0,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.08) 1px, transparent 1px); background-size: 8px 8px; }
+</style>
+</head>
+<body data-state="open">
+<h1 id="headline">We are open</h1>
+<script src="../dist/devdot.global.js"></script>
+<script>
+  const states = [{ id: 'open', label: 'Open' }, { id: 'sale', label: 'Sale' }, { id: 'closed', label: 'Closed' }];
+  const words = { open: 'We are open', sale: 'Half off today', closed: 'Closed for winter' };
+  let state = new URLSearchParams(location.search).get('state') || 'open';
+  let grid = false;
+  const dot = devdot.mount(config());
+  render();
+  function config() {
+    return { id: 'demo', label: 'Preview', items: [
+      { type: 'switch', label: 'State', options: states, value: state, onChange: id => { state = id; render(); } },
+      { type: 'divider' },
+      { type: 'toggle', label: 'Grid', value: grid, onChange: on => { grid = on; render(); } },
+      { type: 'info', label: 'Page', value: location.pathname.split('/').pop() || '/' },
+      { type: 'button', label: 'Reset', onClick: () => { state = 'open'; grid = false; render(); } },
+      { type: 'link', label: 'Source', href: 'https://github.com/wlkr-si/devdot', newTab: true },
+    ] };
+  }
+  function render() {
+    document.body.dataset.state = state;
+    document.body.toggleAttribute('data-grid', grid);
+    document.getElementById('headline').textContent = words[state];
+    history.replaceState(null, '', '?state=' + state);
+    dot.update(config());
+  }
+</script>
+</body>
+</html>

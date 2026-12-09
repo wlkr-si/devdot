@@ -1,0 +1,43 @@
+{
+  "name": "devdot",
+  "version": "0.1.0",
+  "description": "A small floating circle that opens a menu of dev and preview tools, for any web page.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wlkr-si/devdot.git"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    }
+  },
+  "files": [
+    "dist",
+    "skills"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && bun build src/index.ts src/react.ts --outdir dist --format esm --target browser --external react --entry-naming '[name].[ext]' --chunk-naming 'shared.[ext]' --splitting && bun build src/global.ts --outfile dist/devdot.global.js --format iife --target browser --minify && tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "react": "^19.2.0",
+    "typescript": "^5.9.3"
+  }
+}
