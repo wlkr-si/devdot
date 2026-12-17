@@ -1,5 +1,7 @@
 # devdot
 
+[![Part of WLKR.SI](https://wlkr.si/badge.svg)](https://wlkr.si)
+
 A small draggable circle that opens a menu of dev and preview tools. It works on any web page: Astro, Next.js, React, Vue, Svelte or plain HTML, on your own machine or on a live site.
 
 - Drag it to any corner; it stays there.
