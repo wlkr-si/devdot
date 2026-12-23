@@ -12,7 +12,7 @@ devdot never decides who sees it. **You wire that in**: mount it only where it s
 ## Install
 
 ```sh
-pnpm add github:wlkr-si/devdot#v0.1.0   # or npm i / bun add with the same spec
+pnpm add github:wlkr-si/devdot#v0.1.1   # or npm i / bun add with the same spec
 ```
 
 Pin the tag. Newest tag: `git ls-remote --tags https://github.com/wlkr-si/devdot⟧.
