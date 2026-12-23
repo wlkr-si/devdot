@@ -74,6 +74,13 @@ var css = `
   .dot, .dot[data-settling], .menu, .switch, .switch::after { transition: none; }
 }
 `;
+function storage(name) {
+  try {
+    return globalThis[name];
+  } catch {
+    return;
+  }
+}
 function stored(key, area) {
   try {
     return area?.getItem(key) ?? null;
@@ -99,7 +106,7 @@ function span(className, text) {
 function mount2(initial) {
   let config = initial;
   const key = "devdot:" + (config.id ?? "default");
-  const savedCorner = stored(key + ":corner", globalThis.localStorage);
+  const savedCorner = stored(key + ":corner", storage("localStorage"));
   let corner = savedCorner && corners.includes(savedCorner) ? savedCorner : config.corner ?? "bottom-left";
   let isOpen = false;
   let cleanups = [];
@@ -109,7 +116,7 @@ function mount2(initial) {
   const root = shadow.querySelector(".root");
   const menu = shadow.querySelector(".menu");
   const dot = shadow.querySelector(".dot");
-  root.hidden = stored(key + ":hidden", globalThis.sessionStorage) === "1";
+  root.hidden = stored(key + ":hidden", storage("sessionStorage")) === "1";
   document.body.appendChild(host);
   const keyedSwitch = () => config.items.find((item) => item.type === "switch" && item.keys !== false);
   function paintDot() {
@@ -214,7 +221,7 @@ function mount2(initial) {
     root.hidden = next;
     if (next)
       setOpen(false);
-    store(key + ":hidden", next ? "1" : null, globalThis.sessionStorage);
+    store(key + ":hidden", next ? "1" : null, storage("sessionStorage"));
   }
   let press = null;
   let swallowClick = false;
@@ -250,7 +257,7 @@ function mount2(initial) {
     const next = (event.clientY < innerHeight / 2 ? "top" : "bottom") + "-" + (event.clientX < innerWidth / 2 ? "left" : "right");
     corner = next;
     root.dataset.corner = next;
-    store(key + ":corner", next, globalThis.localStorage);
+    store(key + ":corner", next, storage("localStorage"));
     dot.style.transform = "";
     const after = dot.getBoundingClientRect();
     dot.style.transform = "translate(" + (before.left - after.left) + "px, " + (before.top - after.top) + "px)";

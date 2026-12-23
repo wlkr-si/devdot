@@ -116,11 +116,14 @@ const css = `
 }
 `;
 
+function storage(name: 'localStorage' | 'sessionStorage'): Storage | undefined {
+  try { return globalThis[name]; } catch { return undefined; }
+}
 function stored(key: string, area: Storage | undefined): string | null {
   try { return area?.getItem(key) ?? null; } catch { return null; }
 }
 function store(key: string, value: string | null, area: Storage | undefined) {
-  try { if (value === null) area?.removeItem(key); else area?.setItem(key, value); } catch { /* storage blocked */ }
+  try { if (value === null) area?.removeItem(key); else area?.setItem(key, value); } catch {}
 }
 function isTyping(target: EventTarget | null) {
   const el = target as HTMLElement | null;
@@ -134,7 +137,7 @@ function span(className: string, text: string) {
 export function mount(initial: Config): Devdot {
   let config = initial;
   const key = 'devdot:' + (config.id ?? 'default');
-  const savedCorner = stored(key + ':corner', globalThis.localStorage) as Corner | null;
+  const savedCorner = stored(key + ':corner', storage('localStorage')) as Corner | null;
   let corner: Corner = savedCorner && corners.includes(savedCorner) ? savedCorner : config.corner ?? 'bottom-left';
   let isOpen = false;
   let cleanups: (() => void)[] = [];
@@ -149,7 +152,7 @@ export function mount(initial: Config): Devdot {
   const root = shadow.querySelector('.root') as HTMLDivElement;
   const menu = shadow.querySelector('.menu') as HTMLDivElement;
   const dot = shadow.querySelector('.dot') as HTMLButtonElement;
-  root.hidden = stored(key + ':hidden', globalThis.sessionStorage) === '1';
+  root.hidden = stored(key + ':hidden', storage('sessionStorage')) === '1';
   document.body.appendChild(host);
 
   const keyedSwitch = () => config.items.find((item): item is Extract<Item, { type: 'switch' }> => item.type === 'switch' && item.keys !== false);
@@ -246,10 +249,9 @@ export function mount(initial: Config): Devdot {
   function setHidden(next: boolean) {
     root.hidden = next;
     if (next) setOpen(false);
-    store(key + ':hidden', next ? '1' : null, globalThis.sessionStorage);
+    store(key + ':hidden', next ? '1' : null, storage('sessionStorage'));
   }
 
-  // A click opens the menu; a drag moves the circle, which settles into the nearest corner.
   let press: { x: number; y: number; id: number; dragging: boolean } | null = null;
   let swallowClick = false;
   dot.addEventListener('pointerdown', event => {
@@ -275,7 +277,7 @@ export function mount(initial: Config): Devdot {
     const next = ((event.clientY < innerHeight / 2 ? 'top' : 'bottom') + '-' + (event.clientX < innerWidth / 2 ? 'left' : 'right')) as Corner;
     corner = next;
     root.dataset.corner = next;
-    store(key + ':corner', next, globalThis.localStorage);
+    store(key + ':corner', next, storage('localStorage'));
     dot.style.transform = '';
     const after = dot.getBoundingClientRect();
     dot.style.transform = 'translate(' + (before.left - after.left) + 'px, ' + (before.top - after.top) + 'px)';
@@ -295,7 +297,6 @@ export function mount(initial: Config): Devdot {
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') { event.preventDefault(); event.stopPropagation(); setOpen(true, true); }
   });
 
-  // Up and down move through the open menu.
   menu.addEventListener('keydown', event => {
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
     event.preventDefault();
